@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Factors and Multiples</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;word-break:break-all}
+.err{color:var(--warn);font-weight:600}
+.big{direction:rtl;text-align:center;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+.big .ltr{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Factors and Multiples</h1>
+  <p>التحليل إلى العوامل الأولية، والقواسم وعددها ومجموعها، وأكبر عامل مشترك وأصغر مضاعف مشترك</p>
+</header>
+<main>
+
+<section>
+  <h2>1) عدد واحد: تحليله وقواسمه</h2>
+  <div class="grid">
+    <div><label for="n1">العدد</label><input id="n1" value="360"></div>
+  </div>
+  <button onclick="runOne()">احسب</button>
+  <div id="oneout"></div>
+  <p class="hint">التحليل إلى عوامل أولية هو أساس كل حاجة بعد كده: عدد القواسم ومجموعها بيتحسبوا من الأسس.</p>
+</section>
+
+<section>
+  <h2>2) عددين: أكبر عامل مشترك وأصغر مضاعف مشترك</h2>
+  <div class="grid">
+    <div><label for="a2">العدد الأول</label><input id="a2" value="48"></div>
+    <div><label for="b2">العدد التاني</label><input id="b2" value="180"></div>
+  </div>
+  <button onclick="runTwo()">احسب</button>
+  <div id="twoout"></div>
+  <p class="hint">أكبر عامل مشترك من القواسم المشتركة، وأصغر مضاعف مشترك = حاصل الضرب ÷ أكبر عامل مشترك.</p>
+</section>
+
+<section>
+  <h2>3) هل العدد أولي؟</h2>
+  <div class="grid">
+    <div><label for="n3">العدد</label><input id="n3" value="97"></div>
+  </div>
+  <button onclick="runPrime()">احسب</button>
+  <div id="primeout"></div>
+  <p class="hint">العدد الأولي أكبر من واحد ومفيش له قاسم غير واحد ونفسه. الواحد مش أولي.</p>
+</section>
+
+</main>
+<footer>Amer Karim — Factors and Multiples. كل رقم على الصفحة من lib.js نفسه الذي تشتغل عليه الاختبارات.</footer>
+<script src="lib.js"></script>
+<script>
+function num(id){var v=document.getElementById(id).value.trim();if(v===''){throw new Error('الحقل فاضي');}return Number(v);}
+function row(k,v){return '<tr><td>'+k+'</td><td class="num">'+v+'</td></tr>';}
+function fail(id,e){document.getElementById(id).innerHTML='<p class="err">'+e.message+'</p>';}
+function runOne(){
+  try{
+    var n=num('n1');
+    var f=FactorsMultiples.factorise(n);
+    var list=f.map(function(p){return p[0]+'^'+p[1];}).join(' , ');
+    document.getElementById('oneout').innerHTML='<table>'+
+      row('التحليل',FactorsMultiples.factorString(n))+
+      row('العوامل والأسس',list===''?'—':list)+
+      row('عدد القواسم',String(FactorsMultiples.divisorCount(n)))+
+      row('مجموع القواسم',String(FactorsMultiples.divisorSum(n)))+
+      row('القواسم',FactorsMultiples.divisors(n).join(', '))+
+      '</table>'+
+      '<p class="big"><span class="ltr">'+FactorsMultiples.factorString(n)+'</span></p>';
+  }catch(e){fail('oneout',e);}
+}
+function runTwo(){
+  try{
+    var c=FactorsMultiples.commonFactors(num('a2'),num('b2'));
+    document.getElementById('twoout').innerHTML='<table>'+
+      row('أكبر عامل مشترك',String(c.gcd))+
+      row('أصغر مضاعف مشترك',String(c.lcm))+
+      row('القواسم المشتركة',c.factors.join(', '))+
+      row('أوليين لبعض؟',c.coprime?'أيوه، مفيش عامل مشترك غير الواحد':'لأ')+
+      '</table>';
+  }catch(e){fail('twoout',e);}
+}
+function runPrime(){
+  try{
+    var n=num('n3');
+    var p=FactorsMultiples.isPrime(n);
+    document.getElementById('primeout').innerHTML='<table>'+
+      row('أولي؟',p?'أيوه':'لأ')+
+      row('التحليل',FactorsMultiples.factorString(n))+
+      '</table>';
+  }catch(e){fail('primeout',e);}
+}
+</script>
+</html>
